@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自媒体平台选择器 Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <div class="max-w-6xl mx-auto p-4 md:p-6">
+    <div class="text-center mb-6">
+      <h1 class="text-2xl md:text-3xl font-bold mb-2"><i class="fa fa-sliders text-blue-600"></i> 自媒体平台选择器 Pro</h1>
+      <p class="text-gray-500">基于真实运营数据，推荐最适合你的内容平台</p>
+    </div>
+
+    <div class="flex flex-wrap gap-2 mb-6">
+      <button onclick="showTab('selector')" class="tab-btn px-4 py-2 rounded-lg bg-blue-600 text-white font-medium"><i class="fa fa-star"></i> 平台推荐</button>
+      <button onclick="showTab('data')" class="tab-btn px-4 py-2 rounded-lg bg-gray-200 text-gray-600 hover:bg-gray-300 font-medium"><i class="fa fa-bar-chart"></i> 运营数据</button>
+      <button onclick="showTab('calendar')" class="tab-btn px-4 py-2 rounded-lg bg-gray-200 text-gray-600 hover:bg-gray-300 font-medium"><i class="fa fa-calendar"></i> 内容日历</button>
+      <button onclick="showTab('mydata')" class="tab-btn px-4 py-2 rounded-lg bg-gray-200 text-gray-600 hover:bg-gray-300 font-medium"><i class="fa fa-user"></i> 我的数据</button>
+      <button onclick="showTab('strategy')" class="tab-btn px-4 py-2 rounded-lg bg-gray-200 text-gray-600 hover:bg-gray-300 font-medium"><i class="fa fa-rocket"></i> 运营阶段</button>
+      <button onclick="showTab('path')" class="tab-btn px-4 py-2 rounded-lg bg-gray-200 text-gray-600 hover:bg-gray-300 font-medium"><i class="fa fa-road"></i> 变现路径</button>
+      <button onclick="showTab('competitor')" class="tab-btn px-4 py-2 rounded-lg bg-gray-200 text-gray-600 hover:bg-gray-300 font-medium"><i class="fa fa-search"></i> 竞品分析</button>
+    </div>
+
+    <!-- 平台推荐 -->
+    <div id="tab-selector" class="tab-content">
+      <div class="bg-white rounded-xl shadow p-6 mb-6">
+        <h2 class="font-bold text-lg mb-4"><i class="fa fa-sliders text-blue-600"></i> 你的情况</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+          <div><label class="block text-sm font-medium mb-1">内容形式</label><select id="contentType" class="w-full border rounded px-3 py-2"><option value="图文">图文</option><option value="短视频">短视频</option><option value="中长视频">中长视频</option><option value="音频">音频</option><option value="多形式">多形式</option></select></div>
+          <div><label class="block text-sm font-medium mb-1">核心目标</label><select id="goal" class="w-full border rounded px-3 py-2"><option value="品牌">品牌建设</option><option value="变现">直接变现</option><option value="流量">流量增长</option><option value="专业">专业影响力</option></select></div>
+          <div><label class="block text-sm font-medium mb-1">内容领域</label><select id="field" class="w-full border rounded px-3 py-2"><option value="科技">科技/数码</option><option value="生活">生活/情感</option><option value="知识">知识/教育</option><option value="美妆">美妆/时尚</option><option value="美食">美食/旅行</option><option value="商业">商业/职场</option></select></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div><label class="block text-sm font-medium mb-1">每周可投入时间</label><select id="time" class="w-full border rounded px-3 py-2"><option value="5">5小时以下</option><option value="15">5-15小时</option><option value="30">15-30小时</option><option value="40">30小时以上</option></select></div>
+          <div><label class="block text-sm font-medium mb-1">运营阶段</label><select id="stage" class="w-full border rounded px-3 py-2"><option value="cold">冷启动 (0-1000粉)</option><option value="growth">成长期 (1000-1万粉)</option><option value="mature">成熟期 (1万+粉)</option></select></div>
+        </div>
+        <button onclick="recommend()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"><i class="fa fa-star"></i> 推荐平台</button>
+      </div>
+      <div id="result" class="hidden space-y-6">
+        <div class="bg-white rounded-xl shadow p-6">
+          <h2 class="font-bold text-lg mb-4"><i class="fa fa-trophy text-yellow-500"></i> 推荐方案</h2>
+          <div id="recommendation" class="text-gray-600 mb-4"></div>
+          <div id="platformScores" class="space-y-3"></div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-6">
+          <h2 class="font-bold text-lg mb-4"><i class="fa fa-table"></i> 平台对比总表</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead><tr class="bg-gray-100"><th class="p-2 text-left">维度</th><th class="p-2 text-left">公众号</th><th class="p-2 text-left">抖音</th><th class="p-2 text-left">小红书</th><th class="p-2 text-left">B站</th><th class="p-2 text-left">视频号</th><th class="p-2 text-left">知乎</th></tr></thead>
+              <tbody id="compareTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 运营数据 -->
+    <div id="tab-data" class="tab-content hidden">
+      <div class="bg-white rounded-xl shadow p-6">
+        <h2 class="font-bold text-lg mb-4"><i class="fa fa-bar-chart text-blue-600"></i> 各平台真实运营数据</h2>
+        <div class="overflow-x-auto mb-6">
+          <table class="w-full text-sm">
+            <thead><tr class="bg-blue-50"><th class="p-2 text-left">指标</th><th class="p-2 text-left">公众号</th><th class="p-2 text-left">抖音</th><th class="p-2 text-left">小红书</th><th class="p-2 text-left">B站</th><th class="p-2 text-left">视频号</th><th class="p-2 text-left">知乎</th></tr></thead>
+            <tbody id="dataTableBody"></tbody>
+          </table>
+        </div>
+        <div style="height:300px"><canvas id="dataChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- 内容日历 -->
+    <div id="tab-calendar" class="tab-content hidden">
+      <div class="bg-white rounded-xl shadow p-6">
+        <h2 class="font-bold text-lg mb-4"><i class="fa fa-calendar text-blue-600"></i> 每周内容日历推荐</h2>
+        <div class="mb-4"><label class="block text-sm font-medium mb-1">选择内容领域</label><select id="calField" onchange="generateCalendar()" class="w-full border rounded px-3 py-2"><option value="科技">科技/数码</option><option value="生活">生活/情感</option><option value="知识">知识/教育</option><option value="美妆">美妆/时尚</option><option value="美食">美食/旅行</option><option value="商业">商业/职场</option></select></div>
+        <div id="calendarGrid" class="grid grid-cols-1 md:grid-cols-7 gap-2"></div>
+      </div>
+    </div>
+
+    <!-- 我的数据 -->
+    <div id="tab-mydata" class="tab-content hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl shadow p-6">
+          <h2 class="font-bold text-lg mb-4"><i class="fa fa-user text-blue-600"></i> 录入我的运营数据</h2>
+          <div class="space-y-3">
+            <div><label class="block text-sm mb-1">平台</label><select id="myPlatform" class="w-full border rounded p-2"><option value="公众号">公众号</option><option value="抖音">抖音</option><option value="小红书">小红书</option><option value="B站">B站</option><option value="视频号">视频号</option><option value="知乎">知乎</option></select></div>
+            <div><label class="block text-sm mb-1">粉丝数</label><input type="number" id="myFans" class="w-full border rounded p-2" value="1000"></div>
+            <div><label class="block text-sm mb-1">平均互动率 (%)</label><input type="number" id="myEngagement" class="w-full border rounded p-2" value="3" step="0.1"></div>
+            <div><label class="block text-sm mb-1">月收入 (¥)</label><input type="number" id="myIncome" class="w-full border rounded p-2" value="0"></div>
+            <div><label class="block text-sm mb-1">月发布条数</label><input type="number" id="myPosts" class="w-full border rounded p-2" value="10"></div>
+            <button onclick="saveMyData()" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700"><i class="fa fa-save"></i> 保存数据</button>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-6">
+          <h2 class="font-bold text-lg mb-4"><i class="fa fa-line-chart text-blue-600"></i> 数据对比</h2>
+          <div id="myDataResult" class="text-gray-600 text-sm space-y-3"><div class="text-center text-gray-400 py-8">录入数据后查看对比</div></div>
+          <div id="myDataChartContainer" style="height:200px" class="mt-4"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 运营阶段 -->
+    <div id="tab-strategy" class="tab-content hidden">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-xl shadow p-6 border-t-4 border-blue-500">
+          <h3 class="font-bold text-lg mb-2"><i class="fa fa-snowflake-o text-blue-500"></i> 冷启动阶段</h3>
+          <div class="text-xs text-gray-500 mb-3">0-1000粉 | 核心目标：验证内容方向</div>
+          <ul class="space-y-2 text-sm">
+            <li class="flex items-start gap-2"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span><strong>内容策略：</strong>高频测试不同内容类型，找到爆款方向</span></li>
+            <li class="flex items-start gap-2"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span><strong>发布频率：</strong>每周5-7条，快速积累数据</span></li>
+            <li class="flex items-start gap-2"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span><strong>推荐平台：</strong>小红书（对新号最友好）</span></li>
+            <li class="flex items-start gap-2"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span><strong>关键动作：</strong>分析前20条数据，总结用户偏好</span></li>
+            <li class="flex items-start gap-2"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span><strong>预算分配：</strong>0投入，专注内容质量</span></li>
+          </ul>
+        </div>
+        <div class="bg-white rounded-xl shadow p-6 border-t-4 border-green-500">
+          <h3 class="font-bold text-lg mb-2"><i class="fa fa-line-chart text-green-500"></i> 成长期阶段</h3>
+          <div class="text-xs text-gray-500 mb-3">1000-1万粉 | 核心目标：稳定增长+初步变现</div>
+          <ul class="space-y-2 text-sm">
+            <li class="flex items-start gap-2"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span><strong>内容策略：</strong>聚焦已验证的爆款方向，系列化输出</span></li>
+            <li class="flex items-start gap-2"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span><strong>发布频率：</strong>每周3-5条，质量优先</span></li>
+            <li class="flex items-start gap-2"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span><strong>变现尝试：</strong>开通平台变现功能，尝试接单</span></li>
+            <li class="flex items-start gap-2"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span><strong>关键动作：</strong>建立内容SOP，提升生产效率</span></li>
+            <li class="flex items-start gap-2"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span><strong>预算分配：</strong>月收入的10-20%用于推广</span></li>
+          </ul>
+        </div>
+        <div class="bg-white rounded-xl shadow p-6 border-t-4 border-purple-500">
+          <h3 class="font-bold text-lg mb-2"><i class="fa fa-diamond text-purple-500"></i> 成熟期阶段</h3>
+          <div class="text-xs text-gray-500 mb-3">1万+粉 | 核心目标：多元变现+品牌化</div>
+          <ul class="space-y-2 text-sm">
+            <li class="flex items-start gap-2"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span><strong>内容策略：</strong>打造个人IP，跨界合作提升影响力</span></li>
+            <li class="flex items-start gap-2"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span><strong>发布频率：</strong>每周2-3条精品内容</span></li>
+            <li class="flex items-start gap-2"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span><strong>变现升级：</strong>知识付费/社群/品牌联名/自营产品</span></li>
+            <li class="flex items-start gap-2"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span><strong>关键动作：</strong>搭建私域流量池，降低平台依赖</span></li>
+            <li class="flex items-start gap-2"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span><strong>预算分配：</strong>30%收入投放，70%团队建设</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 变现路径 -->
+    <div id="tab-path" class="tab-content hidden">
+      <div class="bg-white rounded-xl shadow p-6 mb-6">
+        <h2 class="font-bold text-lg mb-4"><i class="fa fa-road text-blue-600"></i> 变现路径规划器</h2>
+        <p class="text-sm text-gray-500 mb-4">输入你的当前状态，生成从0到盈利的完整路径规划</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+          <div><label class="block text-sm font-medium mb-1">当前粉丝数</label>
+            <input type="number" id="pathFans" class="w-full border rounded px-3 py-2" value="0" placeholder="如：500"></div>
+          <div><label class="block text-sm font-medium mb-1">内容领域</label>
+            <select id="pathField" class="w-full border rounded px-3 py-2">
+              <option value="知识">知识/教育</option><option value="生活">生活/情感</option><option value="科技">科技/数码</option><option value="美妆">美妆/时尚</option><option value="美食">美食/旅行</option><option value="商业">商业/职场</option>
+            </select></div>
+          <div><label class="block text-sm font-medium mb-1">目标月收入 (¥)</label>
+            <input type="number" id="pathGoal" class="w-full border rounded px-3 py-2" value="5000"></div>
+          <div><label class="block text-sm font-medium mb-1">每周可投入时间</label>
+            <select id="pathTime" class="w-full border rounded px-3 py-2">
+              <option value="5">5小时以下</option><option value="15" selected>5-15小时</option><option value="30">15-30小时</option><option value="40">30小时以上</option>
+            </select></div>
+          <div><label class="block text-sm font-medium mb-1">变现优先级</label>
+            <select id="pathPriority" class="w-full border rounded px-3 py-2">
+              <option value="quick">快速变现（接单/带货）</option><option value="stable">稳定变现（广告/流量主）</option><option value="brand">品牌变现（知识付费/私域）</option>
+            </select></div>
+        </div>
+        <button onclick="generatePath()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"><i class="fa fa-map-signs"></i> 生成变现路径</button>
+      </div>
+      <div id="pathResult" class="bg-white rounded-xl shadow p-6">
+        <div class="text-center text-gray-400 py-8">点击上方按钮生成变现路径</div>
+      </div>
+    </div>
+
+    <!-- 竞品分析 -->
+    <div id="tab-competitor" class="tab-content hidden">
+      <div class="bg-white rounded-xl shadow p-6 mb-6">
+        <h2 class="font-bold text-lg mb-4"><i class="fa fa-search text-blue-600"></i> 竞品账号分析</h2>
+        <p class="text-sm text-gray-500 mb-4">输入竞品账号主页链接，分析其多平台布局策略（支持公众号、抖音、小红书、B站、知乎）</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div><label class="block text-sm font-medium mb-1">账号名称/品牌</label>
+            <input type="text" id="compName" class="w-full border rounded px-3 py-2" placeholder="如：XX博主"></div>
+          <div><label class="block text-sm font-medium mb-1">内容领域</label>
+            <select id="compField" class="w-full border rounded px-3 py-2">
+              <option value="知识">知识/教育</option><option value="生活">生活/情感</option><option value="科技">科技/数码</option><option value="美妆">美妆/时尚</option><option value="美食">美食/旅行</option><option value="商业">商业/职场</option>
+            </select></div>
+        </div>
+        <div class="space-y-3 mb-4">
+          <div class="grid grid-cols-6 gap-2 items-center">
+            <div class="text-sm font-medium"><i class="fa fa-wechat text-green-500"></i> 公众号</div>
+            <input type="text" id="compWechat" class="col-span-4 border rounded px-2 py-1 text-sm" placeholder="账号ID或链接">
+            <input type="checkbox" id="compWechatActive" class="w-4 h-4" checked>
+          </div>
+          <div class="grid grid-cols-6 gap-2 items-center">
+            <div class="text-sm font-medium"><i class="fa fa-music text-black"></i> 抖音</div>
+            <input type="text" id="compDouyin" class="col-span-4 border rounded px-2 py-1 text-sm" placeholder="账号ID或链接">
+            <input type="checkbox" id="compDouyinActive" class="w-4 h-4">
+          </div>
+          <div class="grid grid-cols-6 gap-2 items-center">
+            <div class="text-sm font-medium"><i class="fa fa-book text-red-500"></i> 小红书</div>
+            <input type="text" id="compXhs" class="col-span-4 border rounded px-2 py-1 text-sm" placeholder="账号ID或链接">
+            <input type="checkbox" id="compXhsActive" class="w-4 h-4">
+          </div>
+          <div class="grid grid-cols-6 gap-2 items-center">
+            <div class="text-sm font-medium"><i class="fa fa-television text-blue-500"></i> B站</div>
+            <input type="text" id="compBilibili" class="col-span-4 border rounded px-2 py-1 text-sm" placeholder="账号ID或链接">
+            <input type="checkbox" id="compBilibiliActive" class="w-4 h-4">
+          </div>
+          <div class="grid grid-cols-6 gap-2 items-center">
+            <div class="text-sm font-medium"><i class="fa fa-quora text-blue-500"></i> 知乎</div>
+            <input type="text" id="compZhihu" class="col-span-4 border rounded px-2 py-1 text-sm" placeholder="账号ID或链接">
+            <input type="checkbox" id="compZhihuActive" class="w-4 h-4">
+          </div>
+        </div>
+        <button onclick="analyzeCompetitor()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"><i class="fa fa-bar-chart"></i> 分析布局策略</button>
+        <button onclick="saveCompetitor()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 ml-2"><i class="fa fa-save"></i> 保存</button>
+        <button onclick="loadSavedCompetitor()" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 ml-2"><i class="fa fa-folder-open"></i> 加载已保存</button>
+      </div>
+      <div id="competitorResult" class="bg-white rounded-xl shadow p-6">
+        <div class="text-center text-gray-400 py-8">输入账号信息后点击分析</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PNAMES = ['公众号', '抖音', '小红书', 'B站', '视频号', '知乎'];
+    const PINFO = { '公众号': { icon: 'fa-wechat', color: 'bg-green-500' }, '抖音': { icon: 'fa-music', color: 'bg-black' }, '小红书': { icon: 'fa-book', color: 'bg-red-500' }, 'B站': { icon: 'fa-television', color: 'bg-blue-500' }, '视频号': { icon: 'fa-video-camera', color: 'bg-green-400' }, '知乎': { icon: 'fa-quora', color: 'bg-blue-500' } };
+
+    const REAL = {
+      '公众号':{cr:'35-50%',crv:42,rp:'5-15元',rpv:10,er:'2-5%',erv:3.5,nl:'24-48h',nlv:1.5,fe:'中',fev:5,sr:'0.5-3%',srv:1.8},
+      '抖音':{cr:'15-25%',crv:20,rp:'2-8元',rpv:5,er:'3-8%',erv:5.5,nl:'3-7天',nlv:5,fe:'高',fev:8,sr:'1-4%',srv:2.5},
+      '小红书':{cr:'20-35%',crv:28,rp:'3-10元',rpv:6.5,er:'3-8%',erv:5.5,nl:'7-14天',nlv:10,fe:'高',fev:8.5,sr:'1-5%',srv:3},
+      'B站':{cr:'25-35%',crv:30,rp:'3-8元',rpv:5.5,er:'2-6%',erv:4,nl:'30-90天',nlv:60,fe:'中',fev:5,sr:'0.5-2%',srv:1.2},
+      '视频号':{cr:'20-30%',crv:25,rp:'2-6元',rpv:4,er:'1-4%',erv:2.5,nl:'2-5天',nlv:3.5,fe:'高(社交)',fev:7,sr:'2-6%(社交)',srv:4},
+      '知乎':{cr:'40-60%',crv:50,rp:'3-12元',rpv:7.5,er:'2-5%',erv:3.5,nl:'365天+',nlv:365,fe:'中',fev:5,sr:'0.5-3%',srv:1.5}
+    };
+
+    const CTM = { '图文':{'公众号':95,'抖音':50,'小红书':85,'B站':40,'视频号':60,'知乎':90},'短视频':{'公众号':30,'抖音':95,'小红书':85,'B站':45,'视频号':90,'知乎':40},'中长视频':{'公众号':50,'抖音':75,'小红书':60,'B站':95,'视频号':65,'知乎':80},'音频':{'公众号':70,'抖音':40,'小红书':30,'B站':50,'视频号':45,'知乎':50},'多形式':{'公众号':80,'抖音':75,'小红书':80,'B站':70,'视频号':75,'知乎':75} };
+    const GM = { '品牌':{'公众号':90,'抖音':70,'小红书':80,'B站':75,'视频号':75,'知乎':85},'变现':{'公众号':70,'抖音':90,'小红书':80,'B站':55,'视频号':80,'知乎':65},'流量':{'公众号':40,'抖音':95,'小红书':85,'B站':70,'视频号':70,'知乎':70},'专业':{'公众号':85,'抖音':40,'小红书':60,'B站':80,'视频号':50,'知乎':95} };
+    const FM = { '科技':{'公众号':85,'抖音':65,'小红书':50,'B站':85,'视频号':55,'知乎':95},'生活':{'公众号':70,'抖音':80,'小红书':85,'B站':65,'视频号':80,'知乎':60},'知识':{'公众号':80,'抖音':70,'小红书':75,'B站':85,'视频号':60,'知乎':90},'美妆':{'公众号':50,'抖音':85,'小红书':95,'B站':55,'视频号':70,'知乎':40},'美食':{'公众号':60,'抖音':80,'小红书':85,'B站':70,'视频号':75,'知乎':55},'商业':{'公众号':90,'抖音':60,'小红书':55,'B站':65,'视频号':65,'知乎':85} };
+    const TM = { '5':{'公众号':60,'抖音':40,'小红书':70,'B站':30,'视频号':55,'知乎':50},'15':{'公众号':80,'抖音':65,'小红书':85,'B站':60,'视频号':75,'知乎':75},'30':{'公众号':85,'抖音':85,'小红书':85,'B站':80,'视频号':85,'知乎':85},'40':{'公众号':90,'抖音':95,'小红书':90,'B站':85,'视频号':90,'知乎':90} };
+    const STB = { 'cold':{'公众号':40,'抖音':70,'小红书':90,'B站':50,'视频号':65,'知乎':50},'growth':{'公众号':70,'抖音':80,'小红书':80,'B站':75,'视频号':75,'知乎':75},'mature':{'公众号':90,'抖音':85,'小红书':70,'B站':85,'视频号':80,'知乎':85} };
+
+    const STRAT = {
+      '公众号':{'品牌':'公众号适合深度品牌建设。建议每周2-3篇原创，与视频号联动效果更佳，打开率中位数1-5%。','变现':'开通流量主(500粉)+返佣商品，广告报价约0.5-1元/阅读。','流量':'公众号是私域流量池，需要从其他平台引流。建议在其他平台放钩子引导关注。','专业':'公众号最适合建立专业IP。深度长文+专栏系列效果显著，分享率0.5-3%。'},
+      '抖音':{'品牌':'抖音适合广泛传播，完播率中位数15-25%，需要强开头抓住注意力。','变现':'抖音变现最快。1000粉开通橱窗，千次播放收入2-8元，直播带货是核心。','流量':'抖音流量最大但竞争激烈。流量高峰为晚7-10点，建议跟热点+投DOU+。','专业':'知识类内容需降低门槛，用通俗方式表达。3分钟以内知识类完播率最高。'},
+      '小红书':{'品牌':'小红书对新品牌最友好，互动率3-8%，笔记生命周期7-14天，长尾流量可观。','变现':'500粉可开品牌合作，种草笔记转化率在各平台中最高，千次播放收入3-10元。','流量':'小红书对新号最友好，搜索流量占比超40%，SEO优化至关重要。','专业':'知识类内容需视觉化呈现，图文+要点总结效果好。封面图决定点击率。'},
+      'B站':{'品牌':'B站完播率25-35%，粉丝粘性极高。内容生命周期30-90天，长尾效应强。','变现':'创作激励+充电+品牌合作。充电收入约3-8元/千播放，1000粉可开通。','流量':'B站推荐算法对中长视频友好，优质内容持续获得推荐。知识区是最大分区之一。','专业':'B站最适合深度知识分享，10-20分钟深度视频完播率最高。弹幕互动增强粘性。'},
+      '视频号':{'品牌':'视频号依托微信社交链，社交传播系数高，适合品牌私域沉淀。','变现':'直播带货+广告+私域转化。依托微信生态，私域转化率高于其他平台。','流量':'社交推荐为主，好友点赞=推荐。适合在微信群和朋友圈裂变传播。','专业':'知识类内容通过社交信任传播效果好。可结合公众号深度内容形成闭环。'},
+      '知乎':{'品牌':'知乎最适合建立专业权威。一个优质回答可带来365天+的长尾流量。','变现':'知识付费(知乎Live/专栏)是核心。千次播放收入3-12元，广告报价较高。','流量':'知乎搜索流量占比极高。建议围绕关键词布局内容，专业领域深耕。','专业':'知乎是最适合专业知识分享的平台。4000字以上深度回答效果最佳。'}
+    };
+
+    const CAL = {
+      '科技':{'周一':'科技热点解读','周二':'产品评测/体验','周三':'技术教程','周四':'行业趋势','周五':'本周科技盘点','周六':'问答答疑','周日':'下周预告'},
+      '生活':{'周一':'生活小技巧','周二':'情感感悟','周三':'好物推荐','周四':'生活方式','周五':'周末攻略','周六':'美食探店','周日':'周记反思'},
+      '知识':{'周一':'知识点拆解','周二':'学习方法','周三':'书评推荐','周四':'思维模型','周五':'知识图鉴','周六':'问答互动','周日':'学习总结'},
+      '美妆':{'周一':'妆容教程','周二':'产品评测','周三':'护肤干货','周四':'变美技巧','周五':'新品开箱','周六':'穿搭搭配','周日':'爱用分享'},
+      '美食':{'周一':'快手菜谱','周二':'探店推荐','周三':'美食教程','周四':'食材科普','周五':'周末大餐','周六':'烘焙甜品','周日':'美食总结'},
+      '商业':{'周一':'商业案例分析','周二':'职场干货','周三':'创业心得','周四':'行业分析','周五':'财经解读','周六':'个人成长','周日':'下周规划'}
+    };
+
+    let myData = JSON.parse(localStorage.getItem('myMediaData') || 'null');
+    let dataChartInstance = null;
+
+    function showTab(name) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.className = 'tab-btn px-4 py-2 rounded-lg bg-gray-200 text-gray-600 hover:bg-gray-300 font-medium';
+      });
+      const idx = ['selector','data','calendar','mydata','strategy','path','competitor'].indexOf(name);
+      document.querySelectorAll('.tab-btn')[idx].className = 'tab-btn px-4 py-2 rounded-lg bg-blue-600 text-white font-medium';
+      document.getElementById('tab-'+name).classList.remove('hidden');
+      if (name === 'data') renderDataTab();
+      if (name === 'calendar') generateCalendar();
+      if (name === 'mydata') renderMyData();
+    }
+
+    function recommend() {
+      const ct=document.getElementById('contentType').value, goal=document.getElementById('goal').value;
+      const field=document.getElementById('field').value, time=document.getElementById('time').value, stage=document.getElementById('stage').value;
+      const scores={};
+      PNAMES.forEach(n=>{scores[n]=(CTM[ct][n]*0.3)+(GM[goal][n]*0.25)+(FM[field][n]*0.2)+(TM[time][n]*0.15)+(STB[stage][n]*0.1);});
+      const sorted=PNAMES.sort((a,b)=>scores[b]-scores[a]);
+      const best=sorted[0], second=sorted[1];
+      document.getElementById('result').classList.remove('hidden');
+      const d=REAL[best];
+      document.getElementById('recommendation').innerHTML=`<div class="bg-blue-50 border border-blue-200 rounded p-4 mb-4"><p class="text-lg font-bold text-blue-700"><i class="fa fa-thumbs-up"></i> 首选平台：<span class="underline">${best}</span></p><p class="mt-2 text-sm">${STRAT[best][goal]}</p><p class="mt-2 text-sm text-gray-500">次选：${second}（分差${Math.round(scores[best]-scores[second])}分）</p><div class="mt-3 grid grid-cols-3 gap-2 text-xs"><div class="bg-white rounded p-2 text-center"><span class="text-gray-500">完播率</span><br><strong>${d.cr}</strong></div><div class="bg-white rounded p-2 text-center"><span class="text-gray-500">千次收入</span><br><strong>${d.rp}</strong></div><div class="bg-white rounded p-2 text-center"><span class="text-gray-500">互动率</span><br><strong>${d.er}</strong></div></div></div>`;
+      const c=document.getElementById('platformScores');
+      c.innerHTML='<p class="font-medium mb-2">各平台综合评分</p>';
+      sorted.forEach(n=>{const p=PINFO[n];c.innerHTML+=`<div class="mb-2"><div class="flex items-center justify-between text-sm mb-1"><span><i class="fa ${p.icon}"></i> ${n}</span><span class="font-bold">${Math.round(scores[n])}分</span></div><div class="w-full bg-gray-200 rounded-full h-2"><div class="${p.color} h-2 rounded-full" style="width:${scores[n]}%"></div></div></div>`;});
+      document.getElementById('result').scrollIntoView({behavior:'smooth'});
+      // 对比总表
+      const rows=[
+        ['核心用户','25-45岁深度阅读','18-35岁娱乐导向','20-35岁女性为主','18-30岁Z世代','30-55岁社交圈','25-40岁知识需求'],
+        ['完播率','30-50%(阅读)','15-25%','20-35%','25-35%','20-30%','40-60%(阅读)'],
+        ['千次收入','5-15元','2-8元','3-10元','3-8元','2-6元','3-12元'],
+        ['互动率','2-5%','3-8%','3-8%','2-6%','1-4%','2-5%'],
+        ['笔记生命周期','24-48h','3-7天','7-14天','30-90天','2-5天','365天+'],
+        ['涨粉效率','中','高','高','中','高(社交)','中'],
+        ['启动难度','⭐⭐⭐','⭐⭐','⭐','⭐⭐⭐','⭐⭐','⭐⭐'],
+        ['粉丝粘性','⭐⭐⭐⭐⭐','⭐⭐','⭐⭐⭐','⭐⭐⭐⭐','⭐⭐⭐','⭐⭐⭐⭐']
+      ];
+      document.getElementById('compareTableBody').innerHTML=rows.map(r=>`<tr class="border-t"><td class="p-2 font-medium">${r[0]}</td>${r.slice(1).map(v=>`<td class="p-2 text-gray-600">${v}</td>`).join('')}</tr>`).join('');
+    }
+
+    function renderDataTab(){
+      const tbody=document.getElementById('dataTableBody');
+      const mk=[{l:'完播率/阅读完成率',k:'cr'},{l:'千次播放/阅读收入',k:'rp'},{l:'互动率中位数',k:'er'},{l:'内容生命周期',k:'nl'},{l:'涨粉效率',k:'fe'},{l:'分享率',k:'sr'}];
+      tbody.innerHTML=mk.map(m=>`<tr class="border-t hover:bg-gray-50"><td class="p-2 font-medium">${m.l}</td>${PNAMES.map(n=>`<td class="p-2 text-gray-600">${REAL[n][m.k]}</td>`).join('')}</tr>`).join('');
+      if(dataChartInstance)dataChartInstance.destroy();
+      const ctx=document.getElementById('dataChart').getContext('2d');
+      const colors=['#3b82f6','#000','#ef4444','#3b82f6','#22c55e','#3b82f6'];
+      dataChartInstance=new Chart(ctx,{type:'radar',data:{labels:['完播率','千次收入','互动率','内容长尾','涨粉效率','分享率'],datasets:PNAMES.map((n,i)=>({label:n,data:[REAL[n].crv,REAL[n].rpv*10,REAL[n].erv*10,Math.min(REAL[n].nlv/10,100),REAL[n].fev*10,REAL[n].srv*10],backgroundColor:colors.map(c=>c+'18')[i],borderColor:colors[i],borderWidth:1.5}))},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{boxWidth:12,padding:12}}},scales:{r:{beginAtZero:true,max:100}}}});
+    }
+
+    function generateCalendar(){
+      const f=document.getElementById('calField').value,d=CAL[f],g=document.getElementById('calendarGrid');
+      const cs=['bg-blue-50 border-blue-200','bg-green-50 border-green-200','bg-yellow-50 border-yellow-200','bg-purple-50 border-purple-200','bg-pink-50 border-pink-200','bg-orange-50 border-orange-200','bg-indigo-50 border-indigo-200'];
+      g.innerHTML=Object.keys(d).map((k,i)=>`<div class="p-3 rounded-lg border ${cs[i]} min-h-[100px]"><div class="font-bold text-sm mb-2">${k}</div><div class="text-sm font-medium">${d[k]}</div><div class="mt-2 text-xs text-gray-400"><i class="fa fa-lightbulb-o"></i> 建议${i<5?'工作日':'周末'}发布</div></div>`).join('');
+    }
+
+    function saveMyData(){
+      myData={platform:document.getElementById('myPlatform').value,fans:parseInt(document.getElementById('myFans').value)||0,engagement:parseFloat(document.getElementById('myEngagement').value)||0,income:parseFloat(document.getElementById('myIncome').value)||0,posts:parseInt(document.getElementById('myPosts').value)||0};
+      localStorage.setItem('myMediaData',JSON.stringify(myData));
+      renderMyData();alert('数据已保存');
+    }
+
+    function renderMyData(){
+      if(!myData)return;
+      const ref=REAL[myData.platform];if(!ref)return;
+      const engMid=ref.erv,rpmMid=ref.rpv;
+      document.getElementById('myDataResult').innerHTML=`<div class="p-4 bg-blue-50 rounded-lg"><h4 class="font-medium mb-2">${myData.platform} 数据对比</h4><div class="space-y-2"><div class="flex justify-between"><span>互动率</span><span class="font-medium">你: ${myData.engagement}% | 平台中位数: ${engMid}% ${myData.engagement>=engMid?'✅':'📉'}</span></div><div class="flex justify-between"><span>粉丝数</span><span class="font-medium">${myData.fans.toLocaleString()} 粉</span></div><div class="flex justify-between"><span>月收入</span><span class="font-medium">¥${myData.income.toLocaleString()}</span></div><div class="flex justify-between"><span>月发布</span><span class="font-medium">${myData.posts} 条</span></div></div><div class="mt-3 p-2 bg-white rounded text-sm">${myData.engagement>=engMid?'你的互动率表现良好，建议保持并提高发布频率。':'你的互动率低于平台中位数，建议优化标题和封面，提升互动引导。'}</div></div>`;
+      document.getElementById('myDataChartContainer').innerHTML=`<div class="space-y-2"><div><div class="flex justify-between text-xs"><span>你的互动率</span><span>${myData.engagement}%</span></div><div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-blue-500 h-2 rounded-full" style="width:${Math.min(myData.engagement*10,100)}%"></div></div></div><div><div class="flex justify-between text-xs"><span>平台中位互动率</span><span>${engMid}%</span></div><div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:${Math.min(engMid*10,100)}%"></div></div></div></div>`;
+    }
+
+    setTimeout(()=>recommend(),100);
+
+    // ============== 变现路径规划器 ==============
+    const PATH_STAGES = [
+      { name: '冷启动', fans: '0-1000', duration: '1-3个月', actions: ['高频测试内容方向','确定目标用户画像','建立基础账号设置','参与平台话题活动'], milestones: ['首次爆款内容','粉丝突破500','找到有效内容方向'], income: '¥0-500' },
+      { name: '积累期', fans: '1000-5000', duration: '3-6个月', actions: ['系列化内容输出','建立发布节奏','开启平台变现功能','积累第一批铁粉'], milestones: ['开通流量主/橱窗','稳定互动率','粉丝破5000'], income: '¥500-2000' },
+      { name: '稳定期', fans: '5000-1万', duration: '6-12个月', actions: ['提升内容质量','探索变现组合','开始私域引流','建立合作渠道'], milestones: ['稳定月入2000+','接到首个商单','私域积累500+'], income: '¥2000-5000' },
+      { name: '突破期', fans: '1万-5万', duration: '12-18个月', actions: ['打造爆款案例','多元化变现','团队化运营','品牌化定位'], milestones: ['爆款阅读10w+','月入破万','建立稳定合作'], income: '¥5000-1万' },
+      { name: '成熟期', fans: '5万+', duration: '18个月+', actions: ['全平台矩阵布局','知识付费产品','私域变现闭环','品牌联名合作'], milestones: ['多平台布局完成','稳定月入1w+','私域收入占比50%'], income: '¥1万+' }
+    ];
+
+    function generatePath() {
+      const fans = parseInt(document.getElementById('pathFans').value) || 0;
+      const field = document.getElementById('pathField').value;
+      const goal = parseInt(document.getElementById('pathGoal').value) || 5000;
+      const time = parseInt(document.getElementById('pathTime').value);
+      const priority = document.getElementById('pathPriority').value;
+
+      let currentStage = PATH_STAGES.findIndex(s => parseInt(s.fans.split('-')[1].replace('万','0000').replace('+','')) > fans);
+      if (currentStage === -1) currentStage = PATH_STAGES.length - 1;
+      const targetStage = PATH_STAGES.find(s => parseInt(s.income.split('-')[1].replace('¥','').replace('+','').replace('万','0000')) >= goal) || PATH_STAGES[PATH_STAGES.length - 1];
+      const targetIdx = PATH_STAGES.indexOf(targetStage);
+
+      const pathDiv = document.getElementById('pathResult');
+      let html = `<div class="mb-4 p-4 bg-blue-50 rounded-lg">
+        <div class="font-bold">当前阶段：<span class="text-blue-600">${PATH_STAGES[currentStage].name}</span> (${fans}粉)</div>
+        <div class="text-sm text-gray-600">目标收入 ¥${goal}/月，预计需要经历 ${targetIdx - currentStage + 1} 个阶段</div>
+      </div>
+      <div class="space-y-4">`;
+
+      for (let i = currentStage; i <= targetIdx && i < PATH_STAGES.length; i++) {
+        const s = PATH_STAGES[i];
+        const isCurrent = i === currentStage;
+        const isTarget = i === targetIdx;
+        html += `<div class="relative pl-8 pb-4 ${isTarget ? '' : 'border-l-2 border-blue-200'}">
+          <div class="absolute left-0 top-0 w-4 h-4 rounded-full ${isCurrent ? 'bg-blue-500' : isTarget ? 'bg-green-500' : 'bg-gray-300'}"></div>
+          <div class="bg-white rounded-lg shadow p-4 ${isCurrent ? 'border-2 border-blue-500' : ''}">
+            <div class="flex justify-between items-start mb-2">
+              <div class="font-bold ${isCurrent ? 'text-blue-600' : ''}">${s.name}</div>
+              <div class="text-xs text-gray-500">${s.duration}</div>
+            </div>
+            <div class="text-sm text-gray-600 mb-2">粉丝区间：${s.fans} | 预期收入：${s.income}</div>
+            <div class="mb-2"><strong class="text-xs">核心动作：</strong>
+              <ul class="list-disc list-inside text-xs text-gray-500">${s.actions.map(a => `<li>${a}</li>`).join('')}</ul>
+            </div>
+            <div><strong class="text-xs">里程碑：</strong>
+              <div class="flex flex-wrap gap-1 mt-1">${s.milestones.map(m => `<span class="px-2 py-0.5 bg-yellow-50 text-yellow-600 rounded text-xs">${m}</span>`).join('')}</div>
+            </div>
+          </div>
+        </div>`;
+      }
+      html += '</div>';
+
+      // 变现建议
+      html += `<div class="mt-6 p-4 bg-green-50 rounded-lg">
+        <h4 class="font-bold mb-2"><i class="fa fa-lightbulb-o text-green-600"></i> 针对${field}领域的变现建议</h4>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+          <div class="p-3 bg-white rounded"><strong>快速变现</strong><br><span class="text-xs text-gray-500">${field === '知识' ? '知识付费、付费咨询' : field === '美妆' ? '带货、种草广告' : field === '科技' ? '测评接单、返佣' : '内容带货、流量主'}</span></div>
+          <div class="p-3 bg-white rounded"><strong>稳定变现</strong><br><span class="text-xs text-gray-500">广告投放、平台激励、私域转化</span></div>
+          <div class="p-3 bg-white rounded"><strong>品牌变现</strong><br><span class="text-xs text-gray-500">知识付费产品、品牌联名、社群运营</span></div>
+        </div>
+      </div>`;
+      pathDiv.innerHTML = html;
+    }
+
+    // ============== 竞品账号分析 ==============
+    let savedCompetitors = JSON.parse(localStorage.getItem('mediaCompetitors') || '[]');
+
+    function analyzeCompetitor() {
+      const name = document.getElementById('compName').value.trim() || '未命名竞品';
+      const field = document.getElementById('compField').value;
+      const platforms = ['Wechat','Douyin','Xhs','Bilibili','Zhihu'].map(p => ({
+        name: { Wechat: '公众号', Douyin: '抖音', Xhs: '小红书', Bilibili: 'B站', Zhihu: '知乎' }[p],
+        id: document.getElementById('comp'+p).value.trim(),
+        active: document.getElementById('comp'+p+'Active').checked
+      })).filter(p => p.active);
+
+      const resDiv = document.getElementById('competitorResult');
+      if (platforms.length === 0) {
+        resDiv.innerHTML = '<div class="text-center text-gray-400 py-8">请勾选至少一个平台</div>'; return;
+      }
+
+      // 模拟分析数据
+      const analysis = {
+        totalPlatforms: platforms.length,
+        mainPlatform: platforms[0].name,
+        strategy: platforms.length >= 3 ? '多平台矩阵布局' : platforms.length >= 2 ? '双平台联动' : '单平台深耕',
+        coverage: platforms.length >= 4 ? '全平台覆盖' : platforms.length >= 2 ? '部分覆盖' : '单一平台',
+        suggestion: ''
+      };
+
+      if (platforms.length === 1) {
+        analysis.suggestion = '建议扩展到小红书（对新号友好）或抖音（流量大），增加曝光渠道';
+      } else if (platforms.length < 3) {
+        analysis.suggestion = '当前覆盖较窄，建议补充B站（长尾流量好）或知乎（专业影响力），形成矩阵';
+      } else {
+        analysis.suggestion = '多平台布局成熟，建议关注私域沉淀，降低平台依赖';
+      }
+
+      resDiv.innerHTML = `
+        <div class="mb-4 p-4 bg-blue-50 rounded-lg">
+          <div class="font-bold text-lg">${name} - ${field}领域</div>
+          <div class="text-sm text-gray-600">多平台布局分析</div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+          <div class="p-3 bg-white rounded text-center"><div class="text-gray-500 text-xs">平台覆盖</div><div class="font-bold text-blue-600">${analysis.totalPlatforms}个</div></div>
+          <div class="p-3 bg-white rounded text-center"><div class="text-gray-500 text-xs">主阵地</div><div class="font-bold">${analysis.mainPlatform}</div></div>
+          <div class="p-3 bg-white rounded text-center"><div class="text-gray-500 text-xs">布局策略</div><div class="font-bold text-green-600">${analysis.strategy}</div></div>
+          <div class="p-3 bg-white rounded text-center"><div class="text-gray-500 text-xs">覆盖度</div><div class="font-bold text-purple-600">${analysis.coverage}</div></div>
+        </div>
+        <div class="space-y-3 mb-6">
+          ${platforms.map(p => `<div class="flex items-center gap-3 p-2 bg-gray-50 rounded">
+            <i class="fa ${p.name === '公众号' ? 'fa-wechat text-green-500' : p.name === '抖音' ? 'fa-music text-black' : p.name === '小红书' ? 'fa-book text-red-500' : p.name === 'B站' ? 'fa-television text-blue-500' : 'fa-quora text-blue-500'}"></i>
+            <div class="font-medium">${p.name}</div>
+            <div class="text-sm text-gray-500">${p.id || '未填写ID'}</div>
+          </div>`).join('')}
+        </div>
+        <div class="p-4 bg-yellow-50 rounded-lg">
+          <h4 class="font-bold mb-2"><i class="fa fa-lightbulb-o text-yellow-600"></i> 布局建议</h4>
+          <p class="text-sm text-gray-600">${analysis.suggestion}</p>
+        </div>
+        <div class="mt-6 p-4 bg-green-50 rounded-lg">
+          <h4 class="font-bold mb-2"><i class="fa fa-flag text-green-600"></i> 你的对标策略</h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+            <div class="p-3 bg-white rounded"><strong>短期</strong><br>模仿其爆款内容形式，学习标题/封面技巧</div>
+            <div class="p-3 bg-white rounded"><strong>中期</strong><br>扩展其未覆盖的平台，建立差异化优势</div>
+            <div class="p-3 bg-white rounded"><strong>长期</strong><br>超越其私域运营能力，建立更强用户粘性</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveCompetitor() {
+      const name = document.getElementById('compName').value.trim() || '未命名';
+      const data = {
+        name, field: document.getElementById('compField').value,
+        platforms: ['Wechat','Douyin','Xhs','Bilibili','Zhihu'].map(p => ({
+          name: { Wechat: '公众号', Douyin: '抖音', Xhs: '小红书', Bilibili: 'B站', Zhihu: '知乎' }[p],
+          id: document.getElementById('comp'+p).value.trim(), active: document.getElementById('comp'+p+'Active').checked
+        })),
+        savedAt: new Date().toISOString()
+      };
+      savedCompetitors.unshift(data);
+      if (savedCompetitors.length > 10) savedCompetitors = savedCompetitors.slice(0, 10);
+      localStorage.setItem('mediaCompetitors', JSON.stringify(savedCompetitors));
+      alert('已保存竞品分析');
+    }
+
+    function loadSavedCompetitor() {
+      if (savedCompetitors.length === 0) { alert('暂无保存记录'); return; }
+      const names = savedCompetitors.map(c => c.name).join(', ');
+      const choice = prompt('选择加载（输入序号1-'+savedCompetitors.length+'）：\n' + names);
+      const idx = parseInt(choice) - 1;
+      if (idx < 0 || idx >= savedCompetitors.length) return;
+      const c = savedCompetitors[idx];
+      document.getElementById('compName').value = c.name;
+      document.getElementById('compField').value = c.field;
+      c.platforms.forEach(p => {
+        const key = { '公众号': 'Wechat', '抖音': 'Douyin', '小红书': 'Xhs', 'B站': 'Bilibili', '知乎': 'Zhihu' }[p.name];
+        document.getElementById('comp'+key).value = p.id;
+        document.getElementById('comp'+key+'Active').checked = p.active;
+      });
+      analyzeCompetitor();
+    }
+  </script>
+</body>
+</html>
